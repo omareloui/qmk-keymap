@@ -65,6 +65,7 @@ enum custom_keycodes {
     M_ABK,
     M_PRN,
     M_NOOP,
+    M_DOTCOM,
 
     LUM_CYC,
 
@@ -1247,20 +1248,20 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             case USRNAME:
                 add_oneshot_mods(shift_mods);
                 clear_weak_mods();
-                MAGIC_STRING("omareloui", KC_AT);
+                MAGIC_STRING("omareloui", M_DOTCOM);
                 return false;
             case EMAIL:
                 clear_mods();
-                send_string_with_delay_P("contact@omareloui.com", TAP_CODE_DELAY);
+                SEND_STRING_DELAY("contact@omareloui.com", TAP_CODE_DELAY);
                 return false;
 
             case WORK_ID:
                 clear_mods();
-                send_string_with_delay_P(PSTR(WORK_ID_STR), TAP_CODE_DELAY);
+                SEND_STRING_DELAY(WORK_ID_STR, TAP_CODE_DELAY);
                 return false;
             case WORK_EMAIL:
                 clear_mods();
-                send_string_with_delay_P(PSTR(WORK_EMAIL_STR), TAP_CODE_DELAY);
+                SEND_STRING_DELAY(WORK_EMAIL_STR, TAP_CODE_DELAY);
                 return false;
 
             case ARROW:                                                   // Unicode arrows -> => <-> <=> through Shift and Alt.
@@ -1336,6 +1337,10 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 break;
             case M_NBSP:
                 SEND_STRING_DELAY(/*&*/ "nbsp;", TAP_CODE_DELAY);
+                break;
+
+            case M_DOTCOM:
+                SEND_STRING_DELAY(/*<username>*/ ".com", TAP_CODE_DELAY);
                 break;
 
             case M_DOCSTR:
