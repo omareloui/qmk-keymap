@@ -635,6 +635,7 @@ bool remember_last_key_user(uint16_t keycode, keyrecord_t *record, uint8_t *reme
 //
 //     spc * @ -> THEN
 //     I * @ -> IONS            (like "nations")
+//     ⇧I * @ -> I'm
 //     M * @ -> MENTS           (like "moments")
 //     Q * @ -> QUENC           (like "frequency")
 //     T * @ -> TMENTS          (like "adjustments")
@@ -990,6 +991,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     //   O <altrep> <rep> -> OAN (as in "loan")
     if (get_repeat_key_count() < 0 && (all_mods & ~MOD_MASK_SHIFT) == 0 && (keycode == KC_A || keycode == KC_E || keycode == KC_I || keycode == KC_O || keycode == KC_U || keycode == KC_Y)) {
         set_last_keycode(KC_N);
+        set_last_mods(0);
+    }
+
+    // Shift + I + types `'`, then @ types `m`:
+    //
+    //   Shift I * @ -> I'm
+    if (get_repeat_key_count() < 0 && (all_mods & ~MOD_MASK_SHIFT) == 0 && keycode == KC_QUOT) {
+        set_last_keycode(KC_M);
         set_last_mods(0);
     }
 
