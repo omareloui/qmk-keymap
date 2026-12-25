@@ -26,7 +26,7 @@ Layers, in order:
 | `FUN`       | Function keys, reboot                                                                        |
 | `EXT`       | Extra: clipboard ops, Unicode input, mouse jiggler, mouse keys                               |
 
-Home row mods use **Chordal Hold** and **tapping term**.
+Home row mods use **Chordal Hold**, **Permissive Hold** and a per-key **tapping term**.
 
 ### Navigator trackball
 
@@ -60,13 +60,15 @@ The [ZSA Navigator](https://www.zsa.io/navigator) trackball sits on the right ha
 | --- | ------------ | ------------ | ------------ | ------------ | ------------ | ------------ | ------------ | ------------ | ------------ | ------------ | ------------ | ------------ | ------------ |
 | key | <kbd>A</kbd> | <kbd>O</kbd> | <kbd>U</kbd> | <kbd>E</kbd> | <kbd>C</kbd> | <kbd>D</kbd> | <kbd>G</kbd> | <kbd>P</kbd> | <kbd>Y</kbd> | <kbd>K</kbd> | <kbd>L</kbd> | <kbd>R</kbd> | <kbd>S</kbd> |
 | ★   | <kbd>O</kbd> | <kbd>A</kbd> | <kbd>E</kbd> | <kbd>U</kbd> | <kbd>Y</kbd> | <kbd>Y</kbd> | <kbd>Y</kbd> | <kbd>Y</kbd> | <kbd>P</kbd> | <kbd>J</kbd> | <kbd>k</kbd> | <kbd>L</kbd> | <kbd>K</kbd> |
-| ⟲   | <kbd>N</kbd> | <kbd>N</kbd> |              | <kbd>N</kbd> |              | <kbd>N</kbd> |              |              |              |              |              |              |              |
+| ⟲   | <kbd>N</kbd> | <kbd>N</kbd> | <kbd>N</kbd> | <kbd>N</kbd> | <kbd>N</kbd> | <kbd>N</kbd> | <kbd>N</kbd> | <kbd>N</kbd> |              |              |              |              |              |
 
-|     |               |                |                |                 |                |                           |
-| --- | ------------- | -------------- | -------------- | --------------- | -------------- | ------------------------- |
-| key | <kbd>I</kbd>  | <kbd>Q</kbd>   | <kbd>M</kbd>   | <kbd>T</kbd>    | <kbd>␣</kbd>   | <kbd>⇧</kbd>+<kbd>I</kbd> |
-| ★   | <kbd>ON</kbd> | <kbd>UEN</kbd> | <kbd>ENT</kbd> | <kbd>MENT</kbd> | <kbd>THE</kbd> | <kbd>'</kbd>              |
-| ⟲   | <kbd>S</kbd>  | <kbd>C</kbd>   | <kbd>S</kbd>   | <kbd>S</kbd>    | <kbd>N</kbd>   |                           |
+|     |               |                |                |                 |                |                           |                           |                           |
+| --- | ------------- | -------------- | -------------- | --------------- | -------------- | ------------------------- | ------------------------- | ------------------------- |
+| key | <kbd>I</kbd>  | <kbd>Q</kbd>   | <kbd>M</kbd>   | <kbd>T</kbd>    | <kbd>␣</kbd>   | <kbd>⇧</kbd>+<kbd>I</kbd> | <kbd>N</kbd>              | <kbd>⇧</kbd>+<kbd>N</kbd> |
+| ★   | <kbd>ON</kbd> | <kbd>UEN</kbd> | <kbd>ENT</kbd> | <kbd>MENT</kbd> | <kbd>THE</kbd> | <kbd>'</kbd>              | <kbd>⇧</kbd>+<kbd>N</kbd> | <kbd>N</kbd>              |
+| ⟲   | <kbd>S</kbd>  | <kbd>C</kbd>   | <kbd>S</kbd>   | <kbd>S</kbd>    | <kbd>N</kbd>   | <kbd>M</kbd>              |                           |                           |
+
+So <kbd>⇧</kbd>+<kbd>I</kbd> <kbd>★</kbd> <kbd>⟲</kbd> types `I'm`, and <kbd>N</kbd> <kbd>★</kbd> flips between next/previous search result in Vim. With Alt held, <kbd>★</kbd> after <kbd>U</kbd>/<kbd>O</kbd>/<kbd>N</kbd>/<kbd>I</kbd> sends Alt+<kbd>O</kbd>/<kbd>U</kbd>/<kbd>I</kbd>/<kbd>N</kbd>.
 
 #### Magic Keys in Symbols Layer
 
@@ -80,7 +82,7 @@ The [ZSA Navigator](https://www.zsa.io/navigator) trackball sits on the right ha
 | --- | ------------------------- | --------------------------- | ------------------ | ---------------- | ------------------ |
 | key | <kbd>"</kbd>              | <kbd>`</kbd>                | <kbd>#</kbd>       | <kbd>&</kbd>     | <kbd>@</kbd>       |
 | ★   | <kbd>""\<cursor>"""</kbd> | <kbd>``↵\<cursor>↵```</kbd> | <kbd>include</kbd> | <kbd>nbsp;</kbd> | <kbd>USRNAME</kbd> |
-| ⟲   |                           |                             |                    |                  |                    |
+| ⟲   |                           |                             |                    |                  | <kbd>.com</kbd>    |
 
 ### Legend
 
@@ -97,20 +99,20 @@ The diagram uses glyphs instead of raw keycode names (mapped in `draw_config.yam
 | <kbd>⇪</kbd> | Caps Word                      |
 | <kbd>⇞</kbd> | Page Up                        |
 | <kbd>⇟</kbd> | Page Down                      |
-| <kbd>↖</kbd> | Home |
-| <kbd>↘</kbd> | End |
-| <kbd>⧉</kbd> | Copy |
-| <kbd>✂</kbd> | Cut |
-| <kbd>⎘</kbd> | Paste |
-| <kbd>⎁</kbd> | Select All |
-| <kbd>⎀</kbd> | Select Line |
-| <kbd>⟾</kbd> | Select Word Forwards |
-| <kbd>⟽</kbd> | Select Word Backwards |
-| <kbd>⎌</kbd> | Undo |
-| <kbd>⎙</kbd> | Print screen |
-| <kbd>⌕</kbd> | Search selected in new tab |
-| <kbd>⇦</kbd> | Browser back |
-| <kbd>⇨</kbd> | Browser forward |
+| <kbd>↖</kbd> | Home                           |
+| <kbd>↘</kbd> | End                            |
+| <kbd>⧉</kbd> | Copy                           |
+| <kbd>✂</kbd> | Cut                            |
+| <kbd>⎘</kbd> | Paste                          |
+| <kbd>⎁</kbd> | Select All                     |
+| <kbd>⎀</kbd> | Select Line                    |
+| <kbd>⟾</kbd> | Select Word Forwards           |
+| <kbd>⟽</kbd> | Select Word Backwards          |
+| <kbd>⎌</kbd> | Undo                           |
+| <kbd>⎙</kbd> | Print screen                   |
+| <kbd>⌕</kbd> | Search selected in new tab     |
+| <kbd>⇦</kbd> | Browser back                   |
+| <kbd>⇨</kbd> | Browser forward                |
 
 The trackball drawn between the halves on every layer is the Navigator, mounted on the inner edge of the right half, and the shape around the keys is the Voyager's body. The diagram is drawn with [my fork of keymap-drawer](https://github.com/omareloui/keymap-drawer), which adds the `trackballs` and `draw_board` options used in `draw_config.yaml` (set `draw_board: false` to show only the keys); the upstream CLI and the [web app](https://keymap-drawer.streamlit.app/) don't support them yet and silently ignore them. To regenerate it locally:
 
@@ -185,9 +187,9 @@ make zsa/voyager:omareloui
 qmk userspace-compile
 ```
 
-This pulls in the `modules/getreuer` submodule automatically — run `git submodule update --init --recursive` first if you cloned without `--recurse-submodules`.
+This pulls in the `modules/getreuer` and `modules/zsa` submodules automatically — run `git submodule update --init --recursive` first if you cloned without `--recurse-submodules`.
 
-You can use `git submodule update --remote --recursive` to pull in updates from the upstream `getreuer/qmk-modules` repo.
+You can use `git submodule update --remote --recursive` to pull in updates from the upstream `getreuer/qmk-modules` repo and my `zsa/qmk_modules` fork.
 
 There's also a `.devcontainer` (based on `ghcr.io/qmk/qmk_cli`) if you'd rather build inside VS Code / Codespaces without installing the toolchain locally.
 
