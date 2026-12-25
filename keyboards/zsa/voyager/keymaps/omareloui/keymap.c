@@ -5,6 +5,10 @@
 
 #include "quantum.h"
 
+#ifdef TAKT_TELEMETRY_ENABLE
+#    include "takt_telemetry.h"
+#endif // TAKT_TELEMETRY_ENABLE
+
 // Private strings live in an untracked secrets.h; fall back to empty strings.
 #if __has_include("secrets.h")
 #    include "secrets.h"
@@ -939,7 +943,27 @@ void keyboard_post_init_user(void) {
 }
 #endif // COMMUNITY_MODULE_PALETTEFX_ENABLE
 
+#ifdef TAKT_TELEMETRY_ENABLE
+// Takt telemetry (takt_telemetry.h): off unless the Takt page asks for it.
+bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
+    takt_telemetry_matrix(keycode, record);
+    return true;
+}
+
+void housekeeping_task_user(void) {
+    takt_telemetry_task();
+}
+
+void suspend_power_down_user(void) {
+    takt_telemetry_off();
+}
+#endif // TAKT_TELEMETRY_ENABLE
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+#ifdef TAKT_TELEMETRY_ENABLE
+    takt_telemetry_record(keycode, record);
+#endif // TAKT_TELEMETRY_ENABLE
+
     // Track whether the left home ring and index keys are held, ignoring layer.
     static bool left_home_ring_held  = false;
     static bool left_home_index_held = false;

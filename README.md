@@ -153,6 +153,23 @@ Community modules pulled in via `.gitmodules` and declared in `keymap.json`:
 - **Dynamic Macros** (nesting disabled)
 - **Mouse keys** with a jigger keycode (`JIGGLE`, gated behind `ENABLE_MOUSE_JIGGLER`) to keep a session alive
 - A handful of personal macros (email/username/ID snippets, symbol pairs, Magic-key expansions) implemented in `keymap.c`
+- **Takt telemetry** over Raw HID for my typing trainer — see [below](#takt-telemetry)
+
+## Takt telemetry
+
+[Takt](https://takt.omareloui.com) is my typing-practice app. When it has the keyboard open over WebHID and asks for it, the firmware reports every key event (`takt_telemetry.{c,h}`): physical row/col, pressed/released, layer, class (plain, magic, repeat, combo, mod-tap, layer-tap), tap count / hold, tapping term and firmware timestamp. Each key is reported twice, once raw from the matrix and once after QMK resolves tap/hold and combos, so Takt can show e.g. a home row mod that fired as a hold when a tap was meant.
+
+It's **off by default**. Takt turns it on with an enable report and keeps it alive with a heartbeat; it switches off on a disable report, 3 s without a heartbeat (page closed), 10 min without a key event, or USB suspend. While off, the hooks just check one bool, so typing is unaffected.
+
+**Disabling it entirely:** set this in `rules.mk` and rebuild:
+
+```make
+TAKT_TELEMETRY_ENABLE = no
+```
+
+That drops `takt_telemetry.c` and Raw HID from the build, and the hooks in `keymap.c` (wrapped in `#ifdef TAKT_TELEMETRY_ENABLE`) are left out.
+
+> `takt_telemetry.c` defines `raw_hid_receive`, so it can't be built together with VIA (or anything else that defines it). Disable it as above if you enable VIA.
 
 ## Configuring QMK
 
