@@ -46,10 +46,11 @@ The [ZSA Navigator](https://www.zsa.io/navigator) trackball sits on the right ha
   | Top row index (`C` position) | Left click (drag)               | –     |
   | Bottom row (`X`, `K`, `G`)   | ⌘+click, ⌘+right click, ⎈+click | –     |
 
-- **Scroll & precision:** scroll (`DRAG_SCROLL`, mouse + ↕ icon: hold to scroll with the ball), scroll lock (`NVGTR_VSCRL`, mouse + ↕ + lock icon: toggles vertical scrolling), `AIM` (hold for slow, precise movement), `TURBO` (hold for fast movement).
+- **Scroll & precision:** scroll (`NVGTR_SCRL`, mouse + ↕ icon: hold to scroll with the ball), scroll lock (`NVGTR_VSCRL`, mouse + ↕ + lock icon: toggles vertical scrolling), `AIM` (hold for slow, precise movement), `TURBO` (hold for fast movement).
 - **Speed:** `CPI+` / `CPI−` / `CPI⟲` (reset) on the right home row, which double as `NUM` / Shift / `SYM` on hold.
 - **Other keys:** web back/forward on the left thumbs, `EXT` on the left pinky, right-hand mods (`⎈`, `⎇`, `⌘`) and `WIN`.
 - **Combos:** `K`+`J` positions → Esc and `K`+`G` positions → Enter, same as on the base layer.
+- **Smooth scroll:** `NVGTR_SCRL` replaces the module's `DRAG_SCROLL` and sends high-resolution wheel units (1/120 notch) instead of whole notches, so scrolling is continuous like a touchpad. Speed is `HIRES_DRAG_SCROLL_COUNTS_PER_NOTCH` in `config.h` (lower = faster). Needs the [`qmk_firmware` patch](#configuring-qmk).
 - **Config** (`config.h`): `NAVIGATOR_TRACKBALL_ROTATION 20`, `NAVIGATOR_TRACKBALL_CPI 30`, `AUTOMOUSE_LAYER 2` (must match `NAVIGATOR`'s index in `enum layers`), `AUTOMOUSE_TIMEOUT_TRACKBALL 5000`.
 
 ### Magic keys
@@ -190,6 +191,16 @@ That drops `takt_telemetry.c` and Raw HID from the build, and the hooks in `keym
    ```
 
    The `zsa/voyager` + `omareloui` target is already declared in `qmk.json`, so this is only needed if you add more keymaps.
+
+5. Patch `qmk_firmware` for smooth (high-resolution) scrolling. Run this from inside the cloned repo:
+
+   ```sh
+   git -C "$(qmk env QMK_HOME)" apply "$(realpath patches/qmk_firmware-hires-scroll-set-report.patch)"
+   ```
+
+   Stock QMK on ChibiOS rejects the host's `SET_REPORT` on the mouse interface. Linux uses that request to turn on the wheel's resolution multiplier, so without the patch every 1/120 unit counts as a full notch.
+
+   Re-apply after anything that resets `qmk_firmware` (`git pull`, `qmk setup`), and undo it with `git apply -R`. If you skip the patch, comment out `POINTING_DEVICE_HIRES_SCROLL_ENABLE` in `config.h` to go back to stepped scrolling.
 
 ## Building
 

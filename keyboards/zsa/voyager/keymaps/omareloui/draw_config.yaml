@@ -357,6 +357,7 @@ parse_config:
     NVGTR_AIM: AIM
     NVGTR_VSCRL: $$mouse_scroll_lock$$
     DRAG_SCROLL: $$mouse_scroll$$
+    NVGTR_SCRL: $$mouse_scroll$$
     NVGTR_ICPI: { t: CPI+, h: NUM }
     NVGTR_DCPI: { t: CPI−, h: ⇧ }
     NVGTR_CLR: { t: CPI⟲, h: SYM }

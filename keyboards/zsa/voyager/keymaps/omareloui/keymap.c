@@ -82,6 +82,9 @@ enum custom_keycodes {
     NVGTR_GUI_BTN1,
     NVGTR_GUI_BTN2,
     NVGTR_NOOP,
+#ifdef POINTING_DEVICE_HIRES_SCROLL_ENABLE
+    NVGTR_SCRL, // Hold to drag scroll with high-resolution wheel units.
+#endif
 
 #ifdef ENABLE_MOUSE_JIGGLER
     JIGGLE,
@@ -130,6 +133,9 @@ enum custom_keycodes {
 #define NVGTR_TURBO NAVIGATOR_TURBO
 #define NVGTR_AIM NAVIGATOR_AIM
 #define NVGTR_VSCRL TOGGLE_SCROLL_VERTICAL
+#ifndef POINTING_DEVICE_HIRES_SCROLL_ENABLE
+#    define NVGTR_SCRL DRAG_SCROLL // The module's stepped drag scroll.
+#endif
 
 #define NVGTR_DCPI RSFT_T(NAVIGATOR_DEC_CPI)
 #define NVGTR_ICPI LT(NUM, NAVIGATOR_INC_CPI)
@@ -193,7 +199,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 //    ┌───────────────┬────────────────┬────────────────┬─────────────┬────────────────┬──────────┐                      ┌────┬────────────┬────────────┬───────────┬──────┬───────────────┐
 //    │      no       │       no       │       no       │     no      │       no       │    no    │                      │ no │     no     │     no     │    no     │  no  │ TT(NAVIGATOR) │
 //    ├───────────────┼────────────────┼────────────────┼─────────────┼────────────────┼──────────┤                      ├────┼────────────┼────────────┼───────────┼──────┼───────────────┤
-//    │      no       │  NVGTR_TURBO   │  DRAG_SCROLL   │ NVGTR_VSCRL │    MS_BTN1     │    no    │                      │ no │     no     │     no     │    no     │  no  │      no       │
+//    │      no       │  NVGTR_TURBO   │   NVGTR_SCRL   │ NVGTR_VSCRL │    MS_BTN1     │    no    │                      │ no │     no     │     no     │    no     │  no  │      no       │
 //    ├───────────────┼────────────────┼────────────────┼─────────────┼────────────────┼──────────┤                      ├────┼────────────┼────────────┼───────────┼──────┼───────────────┤
 //    │ TT(NAVIGATOR) │   NVGTR_AIM    │   NVGTR_BTN2   │ NVGTR_BTN3  │   NVGTR_BTN1   │    no    │                      │ no │ NVGTR_ICPI │ NVGTR_DCPI │ NVGTR_CLR │ ralt │      no       │
 //    ├───────────────┼────────────────┼────────────────┼─────────────┼────────────────┼──────────┤                      ├────┼────────────┼────────────┼───────────┼──────┼───────────────┤
@@ -203,7 +209,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 //                                                                                     └──────────┴─────────────┘   └────┴────┘
 [NAVIGATOR] = LAYOUT(
   XXXXXXX       , XXXXXXX        , XXXXXXX        , XXXXXXX     , XXXXXXX        , XXXXXXX ,                         XXXXXXX , XXXXXXX    , XXXXXXX    , XXXXXXX   , XXXXXXX , TT(NAVIGATOR),
-  XXXXXXX       , NVGTR_TURBO    , DRAG_SCROLL    , NVGTR_VSCRL , MS_BTN1        , XXXXXXX ,                         XXXXXXX , XXXXXXX    , XXXXXXX    , XXXXXXX   , XXXXXXX , XXXXXXX      ,
+  XXXXXXX       , NVGTR_TURBO    , NVGTR_SCRL     , NVGTR_VSCRL , MS_BTN1        , XXXXXXX ,                         XXXXXXX , XXXXXXX    , XXXXXXX    , XXXXXXX   , XXXXXXX , XXXXXXX      ,
   TT(NAVIGATOR) , NVGTR_AIM      , NVGTR_BTN2     , NVGTR_BTN3  , NVGTR_BTN1     , XXXXXXX ,                         XXXXXXX , NVGTR_ICPI , NVGTR_DCPI , NVGTR_CLR , KC_RALT , XXXXXXX      ,
   EXT_COL       , NVGTR_GUI_BTN1 , NVGTR_GUI_BTN2 , NVGTR_NOOP  , NVGTR_CTL_BTN1 , XXXXXXX ,                         XXXXXXX , KC_RCTL    , XXXXXXX    , NVGTR_WIN , KC_RGUI , XXXXXXX      ,
                                                                                    KC_WBAK , KC_WFWD ,     XXXXXXX , XXXXXXX
@@ -862,7 +868,7 @@ bool rgb_matrix_indicators_user(void) {
             rgb_matrix_set_color(48, RGB_ORANGE); // KC_RGUI
 
             // scroll
-            rgb_matrix_set_color(8, RGB_MAGENTA); // DRAG_SCROLL
+            rgb_matrix_set_color(8, RGB_MAGENTA); // NVGTR_SCRL
             rgb_matrix_set_color(9, RGB_MAGENTA); // NVGTR_VSCRL
 
             // aim and turbo
@@ -959,10 +965,70 @@ void suspend_power_down_user(void) {
 }
 #endif // TAKT_TELEMETRY_ENABLE
 
+#ifdef POINTING_DEVICE_HIRES_SCROLL_ENABLE
+#    include "navigator.h"
+
+// High-resolution drag scroll. The navigator_trackball module's DRAG_SCROLL
+// turns motion into whole wheel notches, which looks steppy. NVGTR_SCRL
+// bypasses the module (its `set_scrolling` stays false, so raw x/y pass
+// through) and converts motion into fractional wheel units here, carrying the
+// remainder between reports. The host only honors those units with the
+// qmk_firmware patch in patches/ (see README).
+static bool  hires_scroll_active = false;
+static float hires_scroll_acc_h  = 0.0f;
+static float hires_scroll_acc_v  = 0.0f;
+
+// Takes the whole-unit part of `*acc` (clamped to the report range) and leaves
+// the fractional remainder in `*acc` for the next report.
+static mouse_hv_report_t hires_scroll_take(float *acc) {
+    const mouse_hv_report_t out = (mouse_hv_report_t)MIN(MAX(*acc, MOUSE_REPORT_HV_MIN), MOUSE_REPORT_HV_MAX);
+    *acc -= out;
+    return out;
+}
+
+report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
+    if (!hires_scroll_active || (mouse_report.x == 0 && mouse_report.y == 0)) {
+        return mouse_report;
+    }
+
+    const float scale = (float)pointing_device_get_hires_scroll_resolution() / HIRES_DRAG_SCROLL_COUNTS_PER_NOTCH;
+    // Directions match the module, including its NAVIGATOR_SCROLL_INVERT_* options.
+#    ifdef NAVIGATOR_SCROLL_INVERT_X
+    const float dir_h = 1.0f;
+#    else
+    const float dir_h = -1.0f;
+#    endif
+#    ifdef NAVIGATOR_SCROLL_INVERT_Y
+    const float dir_v = -1.0f;
+#    else
+    const float dir_v = 1.0f;
+#    endif
+    if (!scroll_vertical_only) {
+        hires_scroll_acc_h += dir_h * mouse_report.x * scale;
+    }
+    hires_scroll_acc_v += dir_v * mouse_report.y * scale;
+
+    mouse_report.h = hires_scroll_take(&hires_scroll_acc_h);
+    mouse_report.v = hires_scroll_take(&hires_scroll_acc_v);
+    mouse_report.x = 0;
+    mouse_report.y = 0;
+    return mouse_report;
+}
+#endif // POINTING_DEVICE_HIRES_SCROLL_ENABLE
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #ifdef TAKT_TELEMETRY_ENABLE
     takt_telemetry_record(keycode, record);
 #endif // TAKT_TELEMETRY_ENABLE
+
+#ifdef POINTING_DEVICE_HIRES_SCROLL_ENABLE
+    if (keycode == NVGTR_SCRL) {
+        hires_scroll_active = record->event.pressed;
+        hires_scroll_acc_h  = 0.0f;
+        hires_scroll_acc_v  = 0.0f;
+        return false;
+    }
+#endif // POINTING_DEVICE_HIRES_SCROLL_ENABLE
 
     // Track whether the left home ring and index keys are held, ignoring layer.
     static bool left_home_ring_held  = false;

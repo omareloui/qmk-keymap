@@ -95,3 +95,9 @@
 // Navigator trackball settings
 #define NAVIGATOR_TRACKBALL_ROTATION 20 // degrees, 0-359
 #define NAVIGATOR_TRACKBALL_CPI 30      // 1-125
+
+// Smooth drag scroll (NVGTR_SCRL, see keymap.c). Needs the qmk_firmware patch
+// in patches/; comment out to fall back to the module's stepped DRAG_SCROLL.
+#define POINTING_DEVICE_HIRES_SCROLL_ENABLE
+// Trackball counts per full wheel notch. Lower = faster scrolling.
+#define HIRES_DRAG_SCROLL_COUNTS_PER_NOTCH 25.0f
